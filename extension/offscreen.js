@@ -2,25 +2,43 @@
 /* global Tesseract */
 
 const VENDOR = chrome.runtime.getURL('vendor/tesseract/');
-let worker = null;
-let workerLangs = '';
+// Dil sırasına göre worker'lar ("eng+tur", "tur+eng"); en fazla iki tane tutulur.
+const workers = new Map();
 let currentJob = null;
+let progressKey = ''; // ilerleme bilgisini yalnızca bu worker bildirir
 
-async function getWorker(langs) {
+function getWorker(langs) {
   const key = langs.join('+');
-  if (worker && workerLangs === key) return worker;
-  if (worker) { try { await worker.terminate(); } catch (e) {} worker = null; }
-  worker = await Tesseract.createWorker(langs, 1 /* OEM.LSTM_ONLY */, {
-    workerPath: VENDOR + 'worker.min.js',
-    corePath: VENDOR + 'core',
-    langPath: VENDOR + 'lang',
-    gzip: true,
-    workerBlobURL: false, // eklenti CSP'si blob: worker'a izin vermez
-    cacheMethod: 'none', // dil dosyaları zaten paketin içinde
-    logger: (m) => progress(m),
-  });
-  workerLangs = key;
-  return worker;
+  if (!workers.has(key)) {
+    for (const [k, w] of workers) { // ayarlarda diller değiştiyse eskileri kapat
+      const same = k.split('+').sort().join('+') === [...langs].sort().join('+');
+      if (!same) { workers.delete(k); w.then((x) => x.terminate()).catch(() => {}); }
+    }
+    const p = Tesseract.createWorker(langs, 1 /* OEM.LSTM_ONLY */, {
+      workerPath: VENDOR + 'worker.min.js',
+      corePath: VENDOR + 'core',
+      langPath: VENDOR + 'lang',
+      gzip: true,
+      workerBlobURL: false, // eklenti CSP'si blob: worker'a izin vermez
+      cacheMethod: 'none', // dil dosyaları zaten paketin içinde
+      logger: (m) => { if (key === progressKey) progress(m); },
+    });
+    p.catch(() => workers.delete(key));
+    workers.set(key, p);
+  }
+  return workers.get(key);
+}
+
+// Birden çok dil seçiliyse her dil önce olacak şekilde okur, güveni en yüksek sonucu seçer.
+// Tesseract ilk dilin sözlüğüne daha çok güvenir: Türkçe önce "q"yu "g" okuyabiliyor,
+// İngilizce önce kalın yazıda "ı"yı "i" okuyabiliyor. Paralel çalıştığı için ek süre küçük.
+async function recognizeBest(langs, primary, canvas) {
+  const orders = langs.length > 1
+    ? [...new Set([primary, ...langs])].filter((l) => langs.includes(l)).map((first) => [first, ...langs.filter((l) => l !== first)])
+    : [langs];
+  progressKey = orders[0].join('+');
+  const results = await Promise.all(orders.map(async (o) => (await (await getWorker(o)).recognize(canvas)).data));
+  return results.reduce((best, d) => (d.confidence > best.confidence ? d : best)); // eşitlikte ilk (arayüz dili önce)
 }
 
 function progress(m) {
@@ -57,7 +75,8 @@ async function prepare(job) {
   if (w < 4 || h < 4) throw new Error('area too small');
 
   // Küçük seçimleri büyüt: Tesseract ~30px+ yükseklikteki harflerde en iyi sonucu verir
-  const scale = Math.min(3, Math.max(1, 1000 / w, 120 / h));
+  // (Türkçe ı/i gibi ince farklar düşük çözünürlükte kayboluyor)
+  const scale = Math.min(3, Math.max(1, 1500 / w, 120 / h));
   const cw = Math.round(w * scale), ch = Math.round(h * scale);
   const c = document.createElement('canvas');
   c.width = cw; c.height = ch;
@@ -90,11 +109,18 @@ async function prepare(job) {
   return out;
 }
 
+// Madde işaretleri OCR'da çoğunlukla "e", "*", "°" gibi okunur
+const BULLET = /^(?:[•·●○◦▪■□►▶‣⁃*°©®¢@]|[eo«»]) +(?=[\p{Lu}\p{N}])/gmu;
+
 function tidy(text, keepLines) {
   let t = String(text || '')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
+    .replace(BULLET, '• ')
     .trim();
+  // Liste gibi: her paragraf tek satırsa aradaki boş satırları kaldır
+  const paras = t.split(/\n\s*\n/);
+  if (paras.length > 1 && paras.every((p) => !p.includes('\n'))) t = paras.join('\n');
   if (!keepLines) {
     t = t.split(/\n\s*\n/)
       .map((p) => p.replace(/-\n(?=\p{Ll})/gu, '').replace(/\s*\n\s*/g, ' '))
@@ -117,8 +143,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     currentJob = job;
     try {
       const langs = (settings.langs && settings.langs.length ? settings.langs : ['eng']).filter((l) => /^[a-z_]+$/.test(l));
-      const [w, canvas] = await Promise.all([getWorker(langs), prepare(job)]);
-      const { data } = await w.recognize(canvas);
+      const primary = settings.uiLang === 'tr' ? 'tur' : 'eng';
+      const canvas = await prepare(job);
+      const data = await recognizeBest(langs, primary, canvas);
       const text = tidy(data.text, settings.keepLines !== false);
       const copied = !!text && settings.autoCopy !== false && copy(text);
       sendResponse({ ok: true, text, copied, confidence: Math.round(data.confidence || 0) });

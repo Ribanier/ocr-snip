@@ -3,6 +3,8 @@ const M = (k, s) => chrome.i18n.getMessage(k, s) || k;
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = M(el.dataset.i18n);
 document.documentElement.lang = M('uiLocale');
 document.title = M('optTitle');
+// Proje sayfası, sayfanın gösterildiği dile göre (ribanier.com/tr veya /en)
+document.getElementById('site').href = `https://ribanier.com/${M('uiLocale') === 'tr' ? 'tr' : 'en'}/projects/ocr-snip`;
 
 const langBoxes = [...document.querySelectorAll('input[name=lang]')];
 let timer = 0;

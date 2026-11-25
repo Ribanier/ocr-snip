@@ -70,6 +70,7 @@ async function ensureOffscreen() {
 async function runOcr(job) {
   await ensureOffscreen();
   const settings = await chrome.storage.sync.get(DEFAULTS);
+  settings.uiLang = M('uiLocale'); // offscreen belgede chrome.i18n yok; dil sırası için
   const res = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'ocr', job, settings });
   return res || { ok: false, error: 'no response' };
 }

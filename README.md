@@ -32,6 +32,18 @@ Permissions are limited to `activeTab`, `scripting`, `storage`, `offscreen`, `co
 
 Requires Chrome 116 or later.
 
+## Packaging for the Chrome Web Store
+
+```sh
+cd extension && zip -qrX ../ocr-snip-$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])").zip \
+  manifest.json background.js snip.js offscreen.html offscreen.js capture.html capture.js options.html options.js icons _locales vendor
+```
+
+Store listing texts and form answers are in [STORE_LISTING.md](STORE_LISTING.md). Screenshots and the promo tile are in [`store-assets/`](store-assets/).
+
+- Project page: https://ribanier.com/en/projects/ocr-snip
+- Privacy policy: https://ribanier.com/en/projects/ocr-snip/privacy
+
 ## Licenses
 - Tesseract.js and tesseract.js-core: Apache-2.0 (see `extension/vendor/tesseract/LICENSE-*`).
 - Tesseract traineddata: Apache-2.0.
