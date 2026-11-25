@@ -1,0 +1,104 @@
+{
+  "extName": {
+    "message": "OCR Snip – Copy Text from Screen"
+  },
+  "extDesc": {
+    "message": "Select any area of a page and copy its text: images, videos, PDFs, protected pages. OCR runs offline in your browser."
+  },
+  "actionTitle": {
+    "message": "Select an area to copy its text"
+  },
+  "cmdSelect": {
+    "message": "Select an area and read its text"
+  },
+  "menuSelect": {
+    "message": "Copy text from an area (OCR)"
+  },
+  "hintSelect": {
+    "message": "Drag over the text you want to copy · Esc to cancel"
+  },
+  "reading": {
+    "message": "Reading text…"
+  },
+  "readingPct": {
+    "message": "Reading text… $1%"
+  },
+  "loadingLang": {
+    "message": "Loading language data…"
+  },
+  "copied": {
+    "message": "Copied to clipboard"
+  },
+  "noText": {
+    "message": "No text found in the selected area. Try a larger or sharper area."
+  },
+  "error": {
+    "message": "Could not read the text: $1"
+  },
+  "btnCopy": {
+    "message": "Copy"
+  },
+  "btnNew": {
+    "message": "New selection"
+  },
+  "btnClose": {
+    "message": "Close"
+  },
+  "panelTitle": {
+    "message": "Text"
+  },
+  "captureTitle": {
+    "message": "Select text on the screenshot"
+  },
+  "captureInfo": {
+    "message": "This page could not be selected directly, so a screenshot of it is shown here. Drag over the text you want."
+  },
+  "captureMissing": {
+    "message": "The screenshot is no longer available. Go back to the page and try again."
+  },
+  "optTitle": {
+    "message": "OCR Snip settings"
+  },
+  "optLangs": {
+    "message": "Text languages"
+  },
+  "optLangsHelp": {
+    "message": "Select the languages that appear in the text. Fewer languages read faster."
+  },
+  "optAutoCopy": {
+    "message": "Copy to the clipboard automatically"
+  },
+  "optKeepLines": {
+    "message": "Keep line breaks (turn off to join lines into paragraphs)"
+  },
+  "optShortcut": {
+    "message": "Keyboard shortcut"
+  },
+  "optShortcutNone": {
+    "message": "not set"
+  },
+  "optShortcutBtn": {
+    "message": "Change shortcut"
+  },
+  "optSaved": {
+    "message": "Saved"
+  },
+  "optPrivacy": {
+    "message": "Text recognition runs entirely in your browser. Screenshots and text are never sent anywhere."
+  },
+  "optMadeBy": {
+    "message": "Made by"
+  },
+  "langEng": {
+    "message": "English"
+  },
+  "langTur": {
+    "message": "Turkish"
+  },
+  "uiLocale": {
+    "message": "en"
+  },
+  "badgeBlocked": {
+    "message": "Chrome does not allow extensions on this page."
+  }
+}

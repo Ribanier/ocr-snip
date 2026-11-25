@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCR Snip</title>
+<style>
+  html, body { margin: 0; background: #12141b; color: #e8e8ee; font: 14px/1.45 system-ui, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: #1e222e; border-bottom: 1px solid #2f3546; }
+  .bar img { width: 22px; height: 22px; }
+  .bar b { white-space: nowrap; }
+  .bar span { color: #aab0c2; font-size: 13px; }
+  .wrap { padding: 16px; }
+  #shot { display: block; max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.5); user-select: none; -webkit-user-drag: none; }
+  #missing { padding: 40px 16px; text-align: center; color: #ff8a80; }
+</style>
+</head>
+<body>
+  <div class="bar"><img src="icons/icon32.png" alt=""><b data-i18n="captureTitle"></b><span data-i18n="captureInfo"></span></div>
+  <div class="wrap"><img id="shot" alt=""></div>
+  <div id="missing" hidden data-i18n="captureMissing"></div>
+  <script src="capture.js"></script>
+  <script src="snip.js"></script>
+</body>
+</html>

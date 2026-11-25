@@ -1,0 +1,104 @@
+{
+  "extName": {
+    "message": "OCR Kırp – Ekrandan Metin Al"
+  },
+  "extDesc": {
+    "message": "Sayfanın herhangi bir alanını seçip metnini kopyalayın: görsel, video, PDF, korumalı sayfa. OCR tarayıcınızda çalışır."
+  },
+  "actionTitle": {
+    "message": "Metnini kopyalamak için bir alan seçin"
+  },
+  "cmdSelect": {
+    "message": "Alan seç ve metni oku"
+  },
+  "menuSelect": {
+    "message": "Bir alandaki metni kopyala (OCR)"
+  },
+  "hintSelect": {
+    "message": "Kopyalamak istediğiniz metnin üzerinde sürükleyin · Esc ile iptal"
+  },
+  "reading": {
+    "message": "Metin okunuyor…"
+  },
+  "readingPct": {
+    "message": "Metin okunuyor… %$1"
+  },
+  "loadingLang": {
+    "message": "Dil verisi yükleniyor…"
+  },
+  "copied": {
+    "message": "Panoya kopyalandı"
+  },
+  "noText": {
+    "message": "Seçilen alanda metin bulunamadı. Daha geniş veya daha net bir alan deneyin."
+  },
+  "error": {
+    "message": "Metin okunamadı: $1"
+  },
+  "btnCopy": {
+    "message": "Kopyala"
+  },
+  "btnNew": {
+    "message": "Yeni seçim"
+  },
+  "btnClose": {
+    "message": "Kapat"
+  },
+  "panelTitle": {
+    "message": "Metin"
+  },
+  "captureTitle": {
+    "message": "Ekran görüntüsünde metni seçin"
+  },
+  "captureInfo": {
+    "message": "Bu sayfada doğrudan seçim yapılamadığı için ekran görüntüsü burada gösteriliyor. İstediğiniz metnin üzerinde sürükleyin."
+  },
+  "captureMissing": {
+    "message": "Ekran görüntüsü artık yok. Sayfaya dönüp tekrar deneyin."
+  },
+  "optTitle": {
+    "message": "OCR Kırp ayarları"
+  },
+  "optLangs": {
+    "message": "Metin dilleri"
+  },
+  "optLangsHelp": {
+    "message": "Metinde geçen dilleri seçin. Daha az dil daha hızlı okur."
+  },
+  "optAutoCopy": {
+    "message": "Otomatik olarak panoya kopyala"
+  },
+  "optKeepLines": {
+    "message": "Satır sonlarını koru (kapatırsanız satırlar paragraf olarak birleştirilir)"
+  },
+  "optShortcut": {
+    "message": "Klavye kısayolu"
+  },
+  "optShortcutNone": {
+    "message": "atanmamış"
+  },
+  "optShortcutBtn": {
+    "message": "Kısayolu değiştir"
+  },
+  "optSaved": {
+    "message": "Kaydedildi"
+  },
+  "optPrivacy": {
+    "message": "Metin tanıma tamamen tarayıcınızda çalışır. Ekran görüntüleri ve metinler hiçbir yere gönderilmez."
+  },
+  "optMadeBy": {
+    "message": "Geliştiren:"
+  },
+  "langEng": {
+    "message": "İngilizce"
+  },
+  "langTur": {
+    "message": "Türkçe"
+  },
+  "uiLocale": {
+    "message": "tr"
+  },
+  "badgeBlocked": {
+    "message": "Chrome bu sayfada eklentilere izin vermiyor."
+  }
+}
