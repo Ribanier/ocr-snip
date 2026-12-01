@@ -15,6 +15,8 @@
   .help { color: #8b90a3; font-size: 12px; margin: 0 0 10px; }
   label { display: flex; gap: 10px; align-items: center; padding: 6px 0; cursor: pointer; }
   input[type=checkbox] { width: 16px; height: 16px; accent-color: #e0b84a; }
+  select { background: #2a2f3e; color: #fff; border: 1px solid #3c4255; border-radius: 8px; padding: 6px 8px; font: 13px system-ui, sans-serif; }
+  select:focus { outline: none; border-color: #e0b84a; }
   kbd { background: #2a2f3e; border: 1px solid #3c4255; border-radius: 6px; padding: 2px 8px; font: 600 13px ui-monospace, monospace; }
   button { background: #3a4156; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font: 600 13px system-ui, sans-serif; cursor: pointer; margin-left: 10px; }
   button:hover { background: #4a5270; }
@@ -41,6 +43,13 @@
   </section>
 
   <section>
+    <h2 data-i18n="optTranslate"></h2>
+    <p class="help" data-i18n="optTranslateHelp"></p>
+    <label><input type="checkbox" id="translate"> <span data-i18n="optAutoTranslate"></span></label>
+    <label><span data-i18n="optTarget"></span> <select id="target"></select></label>
+  </section>
+
+  <section>
     <h2 data-i18n="optShortcut"></h2>
     <p style="margin:8px 0 0"><kbd id="shortcut"></kbd><button id="changeShortcut" type="button" data-i18n="optShortcutBtn"></button></p>
   </section>
@@ -49,6 +58,7 @@
   <p class="privacy" data-i18n="optPrivacy"></p>
   <footer><span data-i18n="optMadeBy"></span> <a id="site" href="https://ribanier.com/en/projects/ocr-snip" target="_blank" rel="noopener">ribanier.com</a></footer>
 </main>
+<script src="langs.js"></script>
 <script src="options.js"></script>
 </body>
 </html>

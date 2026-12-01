@@ -3,7 +3,7 @@
     "message": "OCR Kırp – Ekrandan Metin Al"
   },
   "extDesc": {
-    "message": "Sayfanın herhangi bir alanını seçip metnini kopyalayın: görsel, video, PDF, korumalı sayfa. OCR tarayıcınızda çalışır."
+    "message": "Sayfanın herhangi bir alanını seçip metnini kopyalayın veya çevirin: görsel, video, PDF, korumalı sayfa. OCR tarayıcınızda çalışır."
   },
   "actionTitle": {
     "message": "Metnini kopyalamak için bir alan seçin"
@@ -84,7 +84,7 @@
     "message": "Kaydedildi"
   },
   "optPrivacy": {
-    "message": "Metin tanıma tamamen tarayıcınızda çalışır. Ekran görüntüleri ve metinler hiçbir yere gönderilmez."
+    "message": "Metin tanıma tamamen tarayıcınızda çalışır; ekran görüntüleri hiçbir yere gönderilmez. Tanınan metin yalnızca çeviri yaptığınızda Google Çeviri'ye gönderilir."
   },
   "optMadeBy": {
     "message": "Geliştiren:"
@@ -100,5 +100,41 @@
   },
   "badgeBlocked": {
     "message": "Chrome bu sayfada eklentilere izin vermiyor."
+  },
+  "optTranslate": {
+    "message": "Çeviri"
+  },
+  "optTranslateHelp": {
+    "message": "Google Çeviri kullanılır. Ekran görüntüsü değil, yalnızca tanınan metin gönderilir. Bu ayar kapalıyken de paneldeki Çevir düğmesiyle tek bir sonucu çevirebilirsiniz."
+  },
+  "optAutoTranslate": {
+    "message": "Metni otomatik çevir"
+  },
+  "optTarget": {
+    "message": "Hedef dil"
+  },
+  "btnTranslate": {
+    "message": "Çevir"
+  },
+  "btnCopyTr": {
+    "message": "Çeviriyi kopyala"
+  },
+  "trTitle": {
+    "message": "Çeviri"
+  },
+  "trWorking": {
+    "message": "Çevriliyor…"
+  },
+  "trFrom": {
+    "message": "Algılanan: $1"
+  },
+  "trSame": {
+    "message": "Metin zaten $1."
+  },
+  "trBlocked": {
+    "message": "Google çeviri isteklerini geçici olarak reddediyor. Birkaç dakika sonra tekrar deneyin."
+  },
+  "trError": {
+    "message": "Çevrilemedi: $1"
   }
 }

@@ -3,7 +3,7 @@
     "message": "OCR Snip – Copy Text from Screen"
   },
   "extDesc": {
-    "message": "Select any area of a page and copy its text: images, videos, PDFs, protected pages. OCR runs offline in your browser."
+    "message": "Select any area of a page to copy or translate its text: images, videos, PDFs, protected pages. OCR runs in your browser."
   },
   "actionTitle": {
     "message": "Select an area to copy its text"
@@ -84,7 +84,7 @@
     "message": "Saved"
   },
   "optPrivacy": {
-    "message": "Text recognition runs entirely in your browser. Screenshots and text are never sent anywhere."
+    "message": "Text recognition runs entirely in your browser and screenshots are never sent anywhere. The recognized text is sent to Google Translate only when you translate it."
   },
   "optMadeBy": {
     "message": "Made by"
@@ -100,5 +100,41 @@
   },
   "badgeBlocked": {
     "message": "Chrome does not allow extensions on this page."
+  },
+  "optTranslate": {
+    "message": "Translation"
+  },
+  "optTranslateHelp": {
+    "message": "Uses Google Translate. Only the recognized text is sent, never the screenshot. When this is off, you can still translate a single result with the Translate button in the panel."
+  },
+  "optAutoTranslate": {
+    "message": "Translate the text automatically"
+  },
+  "optTarget": {
+    "message": "Translate into"
+  },
+  "btnTranslate": {
+    "message": "Translate"
+  },
+  "btnCopyTr": {
+    "message": "Copy translation"
+  },
+  "trTitle": {
+    "message": "Translation"
+  },
+  "trWorking": {
+    "message": "Translating…"
+  },
+  "trFrom": {
+    "message": "Detected: $1"
+  },
+  "trSame": {
+    "message": "The text is already in $1."
+  },
+  "trBlocked": {
+    "message": "Google is temporarily refusing translation requests. Try again in a few minutes."
+  },
+  "trError": {
+    "message": "Could not translate: $1"
   }
 }

@@ -19,7 +19,7 @@ Varsayılan dil İngilizce (en). Türkçe (tr) için ayrı bir yerelleştirilmi�
 Select any area of a web page and copy its text, even when the text cannot be selected: images, video frames, PDFs, slides, screenshots and pages that block copying.
 
 PRIVATE BY DESIGN
-Text recognition (OCR) runs entirely inside your browser. Screenshots and text are never uploaded anywhere. It even works offline.
+Text recognition (OCR) runs entirely inside your browser. Screenshots are never uploaded anywhere, and recognition works offline. Translation is optional: only when you translate is the recognized text sent to Google Translate.
 
 HOW IT WORKS
 • Click the toolbar icon, press Alt+Shift+X, or right-click → "Copy text from an area (OCR)"
@@ -28,6 +28,7 @@ HOW IT WORKS
 
 FEATURES
 • English and Turkish text recognition
+• Optional translation into 36 languages with Google Translate, automatic or with one click
 • Works on images, paused videos, PDFs and protected pages
 • Reads light text on dark backgrounds (video subtitles, dark mode, slides)
 • Cleans up bullet lists automatically
@@ -48,7 +49,7 @@ Made by ribanier.com
 Bir web sayfasının herhangi bir alanını seçip metnini kopyalayın; metin seçilemiyor olsa bile: görseller, video kareleri, PDF'ler, slaytlar, ekran görüntüleri ve kopyalamayı engelleyen sayfalar.
 
 GİZLİLİK ÖNCELİKLİ
-Metin tanıma (OCR) tamamen tarayıcınızın içinde çalışır. Ekran görüntüleri ve metinler hiçbir yere yüklenmez. İnternet olmadan da çalışır.
+Metin tanıma (OCR) tamamen tarayıcınızın içinde çalışır. Ekran görüntüleri hiçbir yere yüklenmez; metin tanıma internet olmadan da çalışır. Çeviri isteğe bağlıdır: tanınan metin yalnızca çeviri yaptığınızda Google Çeviri'ye gönderilir.
 
 NASIL ÇALIŞIR
 • Araç çubuğundaki simgeye tıklayın, Alt+Shift+X'e basın veya sağ tıklayıp "Bir alandaki metni kopyala (OCR)" seçin
@@ -57,6 +58,7 @@ NASIL ÇALIŞIR
 
 ÖZELLİKLER
 • Türkçe ve İngilizce metin tanıma
+• Google Çeviri ile 36 dile isteğe bağlı çeviri: otomatik ya da tek tıkla
 • Görsellerde, durdurulmuş videolarda, PDF'lerde ve korumalı sayfalarda çalışır
 • Koyu zemindeki açık renkli yazıları da okur (video altyazıları, karanlık mod, slaytlar)
 • Madde işaretli listeleri otomatik düzenler
@@ -92,7 +94,7 @@ Geliştiren: ribanier.com
 
 **Tek amaç açıklaması:**
 ```
-Lets the user select an area of the current tab and copies the text in that area using optical character recognition that runs locally in the browser.
+Lets the user select an area of the current tab and copies the text in that area using optical character recognition that runs locally in the browser, and optionally translates that text.
 ```
 
 **İzin gerekçeleri:**
@@ -109,7 +111,7 @@ Injects the selection overlay and the result panel into the current tab when the
 
 storage:
 ```
-Saves the user's preferences: recognition languages, automatic copy and line-break handling.
+Saves the user's preferences: recognition languages, automatic copy, line-break handling, automatic translation and the translation target language.
 ```
 
 offscreen:
@@ -132,6 +134,8 @@ Copies the recognized text to the clipboard so the user can paste it immediately
 **Uzak kod kullanıyor musunuz?** → **Hayır.** Tesseract.js, WebAssembly çekirdekleri ve dil dosyaları paketin içinde. Hiçbir kod veya veri indirilmiyor.
 
 **Veri kullanımı:** **hiçbir kutuyu işaretleme.** Eklenti hiçbir kullanıcı verisini toplamıyor veya iletmiyor. Ekran görüntüsü yalnızca bellekte işleniyor ve cihazdan çıkmıyor.
+
+> **1.1.0 ile değişen:** Kullanıcı çeviri yaptığında (otomatik çeviri açıksa veya paneldeki Çevir düğmesine basarsa) tanınan metin Google Çeviri'ye gönderiliyor. Bu sürümü yüklerken veri kullanımında muhtemelen **"Web sitesi içeriği"** kutusu işaretlenmeli, gizlilik politikasına da Google Çeviri eklenmeli. Ekran görüntüsü hâlâ cihazdan çıkmıyor. Yeni izin yok: çeviri uç noktaları CORS'a açık olduğu için host izni gerekmiyor.
 
 **Beyanlar:** üçünü de işaretle.
 
