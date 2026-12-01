@@ -7,6 +7,14 @@ Varsayılan dil İngilizce (en). Türkçe (tr) için ayrı bir yerelleştirilmi�
 
 ## Paket
 - Yüklenecek dosya: `ocr-snip-<sürüm>.zip` (README'deki komutla oluşturulur).
+
+### 1.1.0 güncellemesinde formda değişen alanlar
+İzinler değişmedi, yeni izin gerekçesi yok. Şunları güncelle:
+1. **Açıklama** (İngilizce ve Türkçe): aşağıdaki metinleri yeniden yapıştır.
+2. **Tek amaç açıklaması**: aşağıdaki yeni metin.
+3. **storage gerekçesi**: aşağıdaki yeni metin.
+4. **Veri kullanımı**: "Web sitesi içeriği" kutusunu işaretle.
+5. **Gizlilik politikası**: ribanier.com'daki sayfa, yüklemeden önce yeni sürümle yayında olmalı.
 - Ad ve özet zip'in içindeki `_locales` klasöründen otomatik gelir.
 
 ## Mağaza kaydı
@@ -129,13 +137,11 @@ clipboardWrite:
 Copies the recognized text to the clipboard so the user can paste it immediately.
 ```
 
-**Ana makine izni:** yok (bu alan görünmeyebilir).
+**Ana makine izni:** yok (bu alan görünmeyebilir). Çeviri uç noktaları (`clients5.google.com`, `translate.googleapis.com`) CORS'a açık olduğu için host izni gerekmiyor.
 
 **Uzak kod kullanıyor musunuz?** → **Hayır.** Tesseract.js, WebAssembly çekirdekleri ve dil dosyaları paketin içinde. Hiçbir kod veya veri indirilmiyor.
 
-**Veri kullanımı:** **hiçbir kutuyu işaretleme.** Eklenti hiçbir kullanıcı verisini toplamıyor veya iletmiyor. Ekran görüntüsü yalnızca bellekte işleniyor ve cihazdan çıkmıyor.
-
-> **1.1.0 ile değişen:** Kullanıcı çeviri yaptığında (otomatik çeviri açıksa veya paneldeki Çevir düğmesine basarsa) tanınan metin Google Çeviri'ye gönderiliyor. Bu sürümü yüklerken veri kullanımında muhtemelen **"Web sitesi içeriği"** kutusu işaretlenmeli, gizlilik politikasına da Google Çeviri eklenmeli. Ekran görüntüsü hâlâ cihazdan çıkmıyor. Yeni izin yok: çeviri uç noktaları CORS'a açık olduğu için host izni gerekmiyor.
+**Veri kullanımı:** yalnızca **"Web sitesi içeriği"** (Website content) kutusunu işaretle. Kullanıcı çeviri yaptığında (otomatik çeviri açıkken veya paneldeki Çevir düğmesine basınca) tanınan metin Google Çeviri'ye gönderiliyor. Ekran görüntüsü yalnızca bellekte işleniyor ve cihazdan çıkmıyor. Başka hiçbir veri toplanmıyor.
 
 **Beyanlar:** üçünü de işaretle.
 
