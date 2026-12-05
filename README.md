@@ -1,5 +1,7 @@
 # OCR Snip – Copy Text from Screen
 
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/cgechmfehnhkholgglaeegbbnjbfnoib)**
+
 Chrome extension (Manifest V3): select any area of a page and copy its text. Works on images, videos, PDFs and pages that block copying.
 
 Text recognition runs **entirely in the browser** with [Tesseract.js](https://github.com/naptha/tesseract.js). Screenshots are never sent anywhere, and recognition works offline.
@@ -46,7 +48,7 @@ cd extension && zip -qrX ../ocr-snip-$(python3 -c "import json;print(json.load(o
   manifest.json background.js langs.js snip.js offscreen.html offscreen.js capture.html capture.js options.html options.js icons _locales vendor
 ```
 
-Store listing texts and form answers are in [STORE_LISTING.md](STORE_LISTING.md). Screenshots and the promo tile are in [`store-assets/`](store-assets/).
+Screenshots and the promo tile are in [`store-assets/`](store-assets/).
 
 - Project page: https://ribanier.com/en/projects/ocr-snip
 - Privacy policy: https://ribanier.com/en/projects/ocr-snip/privacy
