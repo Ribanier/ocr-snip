@@ -1,25 +1,92 @@
 # OCR Snip – Copy Text from Screen
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/cgechmfehnhkholgglaeegbbnjbfnoib)**
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/cgechmfehnhkholgglaeegbbnjbfnoib)** · [Chrome Web Store'dan yükle](https://chromewebstore.google.com/detail/cgechmfehnhkholgglaeegbbnjbfnoib?hl=tr)
 
-Chrome extension (Manifest V3): select any area of a page and copy its text. Works on images, videos, PDFs and pages that block copying.
+[🇹🇷 Türkçe](#türkçe) · [🇬🇧 English](#english)
+
+![OCR Snip reading the text of a slide image and translating it](store-assets/screenshot-translate-en.png)
+
+## English
+
+A Chrome extension: select any area of a page and copy its text. It works on images, videos, PDFs and pages that block copying, and it can translate the text it reads.
 
 Text recognition runs **entirely in the browser** with [Tesseract.js](https://github.com/naptha/tesseract.js). Screenshots are never sent anywhere, and recognition works offline.
 
-The recognized text can optionally be translated with Google Translate. This is off by default. Only the recognized text is sent (never the screenshot), and only when you translate.
-
-## Usage
+### Usage
 - Click the toolbar icon, press **Alt+Shift+X**, or right-click → *Copy text from an area (OCR)*.
 - Drag over the text. Press **Esc** to cancel.
 - The text is copied to the clipboard and shown in an editable panel with **Copy** and **New selection** buttons.
-- Click **Translate** in the panel to translate the text, or turn on automatic translation in the options. The target language can be changed in the panel. If you correct the text, it is translated again.
 - On pages where Chrome does not allow scripts (for example the built-in PDF viewer), a screenshot opens in a new tab and you select there instead.
 
-Settings (right-click the icon → *Options*):
+### Translation
+- Click **Translate** in the panel, or turn on automatic translation in the options.
+- The panel shows the detected language. You can change the target language there; 36 languages are available, and the default is the browser language.
+- If you correct the recognized text, it is translated again. **Copy translation** copies the translated text.
+- Translation uses Google Translate and is off by default. Only the recognized text is sent, never the screenshot, and only when you translate.
+
+### Settings
+Right-click the icon → *Options*:
 - Text languages: English, Turkish.
-- Automatic copy.
+- Copy to the clipboard automatically.
 - Keep line breaks, or join lines into paragraphs.
-- Translation: translate automatically (off by default), and the target language (36 languages; defaults to the browser language).
+- Translate automatically (off by default) and the target language.
+
+### Install from source
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `extension/` folder.
+
+Requires Chrome 116 or later.
+
+### Limitations
+- Videos protected with DRM (some streaming services) appear black in screenshots and cannot be read.
+- Handwriting and very decorative fonts are recognized less accurately.
+
+### Privacy
+No tracking, no analytics, no servers. See the [privacy policy](https://ribanier.com/en/projects/ocr-snip/privacy).
+
+---
+
+## Türkçe
+
+![OCR Kırp bir slayt görselindeki metni okuyup Türkçeye çeviriyor](store-assets/screenshot-translate-tr.png)
+
+Sayfanın herhangi bir alanını seçip metnini kopyalamanızı sağlayan bir Chrome eklentisi. Görsellerde, videolarda, PDF'lerde ve kopyalamayı engelleyen sayfalarda çalışır; okuduğu metni çevirebilir de.
+
+Metin tanıma, [Tesseract.js](https://github.com/naptha/tesseract.js) ile **tamamen tarayıcının içinde** yapılır. Ekran görüntüleri hiçbir yere gönderilmez ve metin tanıma internet olmadan da çalışır.
+
+### Kullanım
+- Araç çubuğundaki simgeye tıklayın, **Alt+Shift+X**'e basın ya da sağ tıklayıp *Bir alandaki metni kopyala (OCR)* seçin.
+- Metnin üzerinde sürükleyin. İptal etmek için **Esc**'e basın.
+- Metin panoya kopyalanır ve **Kopyala** ile **Yeni seçim** düğmeleri olan, düzenlenebilir bir pencerede gösterilir.
+- Chrome'un betik çalıştırmaya izin vermediği sayfalarda (örneğin yerleşik PDF görüntüleyici) ekran görüntüsü yeni bir sekmede açılır ve seçimi orada yaparsınız.
+
+### Çeviri
+- Penceredeki **Çevir** düğmesine tıklayın ya da ayarlardan otomatik çeviriyi açın.
+- Pencere metnin algılanan dilini gösterir. Hedef dili oradan değiştirebilirsiniz; 36 dil var, varsayılan dil tarayıcınızın dilidir.
+- Tanınan metni düzeltirseniz yeniden çevrilir. **Çeviriyi kopyala** çevrilmiş metni kopyalar.
+- Çeviri Google Çeviri ile yapılır ve varsayılan olarak kapalıdır. Ekran görüntüsü değil yalnızca tanınan metin gönderilir, o da yalnızca çeviri yaptığınızda.
+
+### Ayarlar
+Simgeye sağ tıklayıp *Seçenekler*'i açın:
+- Metin dilleri: İngilizce, Türkçe.
+- Otomatik olarak panoya kopyalama.
+- Satır sonlarını koruma ya da satırları paragraf olarak birleştirme.
+- Otomatik çeviri (varsayılan olarak kapalı) ve hedef dil.
+
+### Kaynaktan kurulum
+1. `chrome://extensions` sayfasını açın ve **Geliştirici modu**nu açın.
+2. **Paketlenmemiş öğe yükle**'ye tıklayın ve `extension/` klasörünü seçin.
+
+Chrome 116 veya üstü gerekir.
+
+### Sınırlamalar
+- DRM ile korunan videolar (bazı dizi/film servisleri) ekran görüntüsünde siyah çıktığı için okunamaz.
+- El yazısı ve çok süslü yazı tipleri daha düşük doğrulukla tanınır.
+
+### Gizlilik
+Takip yok, analitik yok, sunucu yok. Ayrıntılar: [gizlilik politikası](https://ribanier.com/tr/projects/ocr-snip/privacy).
+
+---
 
 ## How it works
 | File | Role |
@@ -35,12 +102,6 @@ Permissions are limited to `activeTab`, `scripting`, `storage`, `offscreen`, `co
 
 Translation uses Google's public endpoints: `clients5.google.com/translate_a/t` first, with `translate.googleapis.com/translate_a/single` (`gtx`) as a fallback. Both allow cross-origin requests, so no host permission is needed. If one endpoint fails or returns 429, the other is tried, and the one that worked is used first next time.
 
-## Install from source
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and select the `extension/` folder.
-
-Requires Chrome 116 or later.
-
 ## Packaging for the Chrome Web Store
 
 ```sh
@@ -49,9 +110,6 @@ cd extension && zip -qrX ../ocr-snip-$(python3 -c "import json;print(json.load(o
 ```
 
 Screenshots and the promo tile are in [`store-assets/`](store-assets/).
-
-- Project page: https://ribanier.com/en/projects/ocr-snip
-- Privacy policy: https://ribanier.com/en/projects/ocr-snip/privacy
 
 ## Contributing
 
