@@ -1,13 +1,13 @@
 // OCR Snip — service worker.
-// Seçim: sayfaya snip.js enjekte edilir (activeTab). Enjekte edilemeyen sayfalarda
-// (ör. Chrome PDF görüntüleyici) ekran görüntüsü capture.html sekmesinde açılır.
-// OCR, offscreen.html içindeki Tesseract worker'ında yapılır; ekran görüntüsü dışarı gitmez.
-// Çeviri isteğe bağlıdır: yalnızca kullanıcı açtığında tanınan metin Google Çeviri'ye gönderilir.
+// Selection: snip.js is injected into the page (activeTab). On pages where injection is not allowed
+// (e.g. Chrome's PDF viewer) the screenshot opens in a capture.html tab instead.
+// OCR runs in a Tesseract worker inside offscreen.html; the screenshot never leaves the browser.
+// Translation is optional: the recognized text is sent to Google Translate only when the user turns it on.
 
 importScripts('langs.js');
 const TL = self.OCRSNIP_TL;
 const DEFAULTS = { langs: ['eng', 'tur'], autoCopy: true, keepLines: true, translate: false, target: TL.defaultTarget() };
-const shots = new Map(); // id -> { dataUrl, time } (ekran görüntüsü / bekleyen iş)
+const shots = new Map(); // id -> { dataUrl, time } (screenshot / pending job)
 const M = (k, s) => chrome.i18n.getMessage(k, s) || k;
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -33,7 +33,7 @@ async function openCapturePage(tab) {
   try {
     dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
   } catch (e) {
-    // chrome:// sayfaları, Web Mağazası vb. — Chrome yakalamaya da izin vermiyor
+    // chrome:// pages, the Web Store etc. — Chrome does not allow capturing them either
     chrome.action.setBadgeBackgroundColor({ color: '#c0392b', tabId: tab.id });
     chrome.action.setBadgeText({ text: '×', tabId: tab.id });
     chrome.action.setTitle({ title: M('badgeBlocked'), tabId: tab.id });
@@ -73,29 +73,29 @@ async function ensureOffscreen() {
 async function runOcr(job) {
   await ensureOffscreen();
   const settings = await chrome.storage.sync.get(DEFAULTS);
-  settings.uiLang = M('uiLocale'); // offscreen belgede chrome.i18n yok; dil sırası için
+  settings.uiLang = M('uiLocale'); // chrome.i18n is not available in the offscreen document; used for language order
   const res = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'ocr', job, settings });
   if (!res) return { ok: false, error: 'no response' };
-  if (res.ok) { // panel çeviriyi kendisi ister (metin hemen görünsün, çeviri ardından gelsin)
+  if (res.ok) { // the panel requests the translation itself (text shows at once, translation follows)
     res.tl = TL.valid(settings.target);
     res.autoTranslate = !!settings.translate;
   }
   return res;
 }
 
-// ---------------- çeviri (Google Çeviri) ----------------
-// İki uç nokta da CORS'a açık (Access-Control-Allow-Origin: *), bu yüzden host izni gerekmiyor.
-// Biri reddederse (çok istekte 429 "Sorry…" dönebiliyor) diğeri denenir; çalışan uç nokta öne alınır.
+// ---------------- translation (Google Translate) ----------------
+// Both endpoints allow CORS (Access-Control-Allow-Origin: *), so no host permission is needed.
+// If one refuses (it may return 429 "Sorry…" after many requests) the other is tried; the one that works moves first.
 class RateLimited extends Error {}
 const ENDPOINTS = [
-  { // Chrome'un sözlük eklentisinin istemcisi: [[çeviri, kaynakDil]]
+  { // client of Chrome's dictionary extension: [[translation, sourceLang]]
     url: 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=',
     parse: (d) => {
       const x = Array.isArray(d) ? d[0] : null;
       return Array.isArray(x) ? { text: String(x[0] || ''), src: x[1] || '' } : { text: String(x || ''), src: '' };
     },
   },
-  { // translate.googleapis.com (gtx): [[[parça, kaynak], …], null, kaynakDil]
+  { // translate.googleapis.com (gtx): [[[chunk, source], …], null, sourceLang]
     url: 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=',
     parse: (d) => ({ text: (d[0] || []).map((s) => (s && s[0]) || '').join(''), src: d[2] || '' }),
   },
@@ -125,7 +125,7 @@ async function translateChunk(text, tl) {
   throw rate ? new RateLimited('HTTP 429') : last;
 }
 
-// Uzun metni satır sınırlarından ~4000 karakterlik parçalara bölerek sırayla çevirir
+// Translates long text in order, split at line breaks into chunks of ~4000 characters
 async function translateText(text, tl) {
   const parts = [];
   let cur = '';
@@ -145,11 +145,11 @@ async function translateText(text, tl) {
   return { text: out.join('\n').trim(), src };
 }
 
-// ---------------- mesajlar ----------------
+// ---------------- messages ----------------
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.target === 'offscreen') return false;
 
-  // 1) İçerik betiği: seçim bitti, ekran görüntüsünü al (panel henüz görünmüyor)
+  // 1) Content script: selection finished, take the screenshot (the panel is not shown yet)
   if (msg.type === 'capture-region') {
     cleanupShots();
     chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' })
@@ -162,7 +162,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  // 2) İçerik betiği: yakalanan bölgeyi oku
+  // 2) Content script: read the captured region
   if (msg.type === 'ocr-job') {
     const s = shots.get(msg.jobId);
     if (!s) { sendResponse({ ok: false, error: 'expired' }); return false; }
@@ -173,7 +173,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  // Panel: tanınan metni çevir
+  // Panel: translate the recognized text
   if (msg.type === 'translate') {
     const text = String(msg.text || '').trim();
     if (!text) { sendResponse({ ok: true, text: '', src: '' }); return false; }
@@ -183,7 +183,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  // Yedek sayfa (capture.html): ekran görüntüsünü ver / görüntüdeki bölgeyi oku
+  // Fallback page (capture.html): return the screenshot / read a region of it
   if (msg.type === 'get-shot') {
     const s = shots.get(msg.id);
     sendResponse(s ? { ok: true, dataUrl: s.dataUrl } : { ok: false });
@@ -196,7 +196,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  // Offscreen'den gelen ilerleme bilgisini sekmedeki içerik betiğine ilet
+  // Forward progress updates from the offscreen document to the tab's content script
   if (msg.type === 'ocr-progress' && msg.tabId != null) {
     chrome.tabs.sendMessage(msg.tabId, msg).catch(() => {});
     return false;

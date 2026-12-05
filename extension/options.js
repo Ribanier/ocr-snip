@@ -4,7 +4,7 @@ const M = (k, s) => chrome.i18n.getMessage(k, s) || k;
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = M(el.dataset.i18n);
 document.documentElement.lang = M('uiLocale');
 document.title = M('optTitle');
-// Proje sayfası, sayfanın gösterildiği dile göre (ribanier.com/tr veya /en)
+// Project page in the page's display language (ribanier.com/tr or /en)
 document.getElementById('site').href = `https://ribanier.com/${M('uiLocale') === 'tr' ? 'tr' : 'en'}/projects/ocr-snip`;
 
 const langBoxes = [...document.querySelectorAll('input[name=lang]')];
@@ -25,7 +25,7 @@ chrome.storage.sync.get(DEFAULTS, (s) => {
   document.getElementById('translate').checked = s.translate;
   target.value = TL.valid(s.target);
 });
-// Hedef dil sonuç panelinden de değiştirilebilir
+// The target language can also be changed from the result panel
 chrome.storage.onChanged.addListener((ch, area) => {
   if (area === 'sync' && ch.target) target.value = TL.valid(ch.target.newValue);
 });
@@ -33,7 +33,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
 for (const b of langBoxes) {
   b.onchange = () => {
     let langs = langBoxes.filter((x) => x.checked).map((x) => x.value);
-    if (!langs.length) { b.checked = true; langs = [b.value]; } // en az bir dil
+    if (!langs.length) { b.checked = true; langs = [b.value]; } // at least one language
     chrome.storage.sync.set({ langs }, saved);
   };
 }

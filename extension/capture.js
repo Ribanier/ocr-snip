@@ -1,5 +1,5 @@
-// OCR Snip — yedek sayfa: eklentinin giremediği sayfaların (ör. PDF görüntüleyici)
-// ekran görüntüsünü gösterir ve seçimi bunun üzerinde yaptırır.
+// OCR Snip — fallback page: shows a screenshot of a page the extension cannot access
+// (e.g. the PDF viewer) and lets the user select on it.
 window.__OCRSNIP_PAGE__ = true;
 const M = (k, s) => chrome.i18n.getMessage(k, s) || k;
 for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = M(el.dataset.i18n);
@@ -13,8 +13,8 @@ chrome.runtime.sendMessage({ type: 'get-shot', id: location.hash.slice(1) }, (re
   if (!res || !res.ok) { document.getElementById('missing').hidden = false; img.remove(); return; }
   dataUrl = res.dataUrl;
   img.onload = () => {
-    img.style.width = img.naturalWidth / devicePixelRatio + 'px'; // sayfadaki boyutuyla aynı göster
-    window.__ocrSnip.setOnClose(() => window.__ocrSnip.start(onRegion)); // panel kapanınca yeni seçime hazır
+    img.style.width = img.naturalWidth / devicePixelRatio + 'px'; // show it at the same size as on the page
+    window.__ocrSnip.setOnClose(() => window.__ocrSnip.start(onRegion)); // ready for a new selection once the panel closes
     window.__ocrSnip.start(onRegion);
   };
   img.src = dataUrl;

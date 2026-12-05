@@ -1,6 +1,6 @@
-// OCR Snip — alan seçimi ve sonuç paneli.
-// Sayfalara chrome.scripting ile enjekte edilir; capture.html de aynı arayüzü kullanır
-// (orada window.__OCRSNIP_PAGE__ = true olur ve seçim capture.js tarafından başlatılır).
+// OCR Snip — area selection and result panel.
+// Injected into pages with chrome.scripting; capture.html uses the same UI
+// (there window.__OCRSNIP_PAGE__ = true and capture.js starts the selection).
 (() => {
   const api = window.__ocrSnip || (window.__ocrSnip = create());
   if (!window.__OCRSNIP_PAGE__) api.start();
@@ -65,17 +65,17 @@
       @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
       .hidden { display: none !important; }
     `;
-    const HIDE_MS = 3000; // sonuç paneli, üzerine gelinmezse bu süre sonunda kapanır
-    const HIDE_TR_MS = 8000; // çeviri gösterildiyse okumak için daha uzun
+    const HIDE_MS = 3000; // the result panel closes after this time unless hovered
+    const HIDE_TR_MS = 8000; // longer when a translation is shown, to allow reading
 
     let host = null, root = null, overlay = null, panel = null, handler = null, jobId = null;
     let hideTimer = 0, hovering = false, loading = false, onClose = null, hideMs = HIDE_MS;
-    // Çeviri: tl hedef dil, trOn bölüm açık, trBusy istek sürüyor, trSeq eski yanıtları ayırt etmek için
+    // Translation: tl target language, trOn section open, trBusy request in flight, trSeq tells stale responses apart
     let tl = null, trOn = false, trBusy = false, trFailed = false, trSeq = 0, trDebounce = 0;
 
     function ensureHost() {
       const fs = document.fullscreenElement || document.webkitFullscreenElement;
-      // Tam ekrandaki öğenin (video oynatıcı) içine eklenmezse görünmez
+      // Not visible unless added inside the fullscreen element (video player)
       const parent = fs && fs.tagName !== 'VIDEO' ? fs : document.documentElement;
       if (!host) {
         host = document.createElement('ocr-snip-root');
@@ -88,10 +88,10 @@
       if (host.parentNode !== parent) parent.appendChild(host);
     }
 
-    // ---------------- seçim ----------------
+    // ---------------- selection ----------------
     function start(onRegion) {
       handler = onRegion || defaultHandler;
-      closePanel(true); // sessizce: yeni seçim zaten başlıyor
+      closePanel(true); // quietly: a new selection is starting anyway
       cancelSelection();
       ensureHost();
       overlay = document.createElement('div');
@@ -125,7 +125,7 @@
         down = false;
         cancelSelection();
         if (!rect || rect.w < 6 || rect.h < 6) return;
-        // Seçim katmanı ekran görüntüsüne girmesin: kaldırıldıktan sonra iki kare bekle
+        // Keep the selection overlay out of the screenshot: wait two frames after removing it
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         handler(rect);
       });
@@ -194,18 +194,18 @@
       panel.querySelector('.copy').onclick = () => copyFromPanel('.src');
       panel.querySelector('.trbtn').onclick = () => {
         if (!trOn) showTranslation(true);
-        else if (trFailed) translateNow(); // yeniden dene
+        else if (trFailed) translateNow(); // retry
         else copyFromPanel('.out');
       };
-      // Metin düzeltilirse çeviriyi yenile
+      // Re-translate when the text is corrected
       panel.querySelector('.src').addEventListener('input', () => {
         if (!trOn) return;
         clearTimeout(trDebounce);
         trDebounce = setTimeout(translateNow, 700);
       });
-      // Sayfanın klavye kısayolları panelde yazarken tetiklenmesin
+      // Do not trigger the page's keyboard shortcuts while typing in the panel
       panel.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
-      // Üzerine gelinirse veya içine tıklanırsa açık kal; ayrılınca yeniden say
+      // Stay open while hovered or clicked; restart the countdown on leave
       panel.addEventListener('pointerenter', () => { hovering = true; stopHide(); });
       panel.addEventListener('pointerleave', () => { hovering = false; armHide(); });
       panel.addEventListener('focusin', stopHide);
@@ -224,7 +224,7 @@
       if (!panel || loading || trBusy || hovering || panel.matches(':focus-within')) return;
       panel.style.setProperty('--hide-ms', hideMs + 'ms');
       const bar = panel.querySelector('.timer');
-      void bar.offsetWidth; // animasyonu baştan başlat
+      void bar.offsetWidth; // restart the animation
       bar.classList.add('run');
       hideTimer = setTimeout(() => {
         if (panel && !hovering && !panel.matches(':focus-within')) closePanel();
@@ -278,7 +278,7 @@
       armHide();
     }
 
-    // ---------------- çeviri ----------------
+    // ---------------- translation ----------------
     function showTranslation(on) {
       trOn = on;
       panel.classList.toggle('has-tr', on);
@@ -293,7 +293,7 @@
 
     function updateTrButton() {
       const b = panel.querySelector('.trbtn');
-      const copyMode = trOn && !(trFailed && !trBusy); // hata sonrası düğme yeniden "Çevir" olur
+      const copyMode = trOn && !(trFailed && !trBusy); // after an error the button goes back to "Translate"
       b.textContent = M(copyMode ? 'btnCopyTr' : 'btnTranslate');
       const out = panel.querySelector('.out');
       b.disabled = copyMode && (trBusy || !out.value || out.classList.contains('hidden'));
@@ -325,11 +325,11 @@
       } catch (e) {
         res = { ok: false, error: String((e && e.message) || e) };
       }
-      if (!panel || seq !== trSeq) return; // panel kapandı veya daha yeni bir istek var
+      if (!panel || seq !== trSeq) return; // the panel closed or a newer request exists
       trBusy = false;
       const ok = !!(res && res.ok && res.text);
       trFailed = !ok;
-      const same = ok && TLX.same(res.src, tl); // metin zaten hedef dilde
+      const same = ok && TLX.same(res.src, tl); // the text is already in the target language
       out.value = ok ? res.text : '';
       out.classList.toggle('hidden', !ok || same);
       out.scrollTop = 0;
@@ -354,7 +354,7 @@
       jobId = null;
       clearTimeout(hideTimer);
       clearTimeout(trDebounce);
-      trSeq++; // bekleyen çeviri yanıtı yeni panele yazılmasın
+      trSeq++; // keep a pending translation response out of the new panel
       hovering = false;
       loading = false;
       trOn = false;

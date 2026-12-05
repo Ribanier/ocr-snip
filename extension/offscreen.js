@@ -1,16 +1,16 @@
-// OCR Snip — offscreen belge: görüntüyü hazırlar, Tesseract ile okur, panoya kopyalar.
+// OCR Snip — offscreen document: prepares the image, reads it with Tesseract, copies the text to the clipboard.
 /* global Tesseract */
 
 const VENDOR = chrome.runtime.getURL('vendor/tesseract/');
-// Dil sırasına göre worker'lar ("eng+tur", "tur+eng"); en fazla iki tane tutulur.
+// Workers by language order ("eng+tur", "tur+eng"); at most two are kept.
 const workers = new Map();
 let currentJob = null;
-let progressKey = ''; // ilerleme bilgisini yalnızca bu worker bildirir
+let progressKey = ''; // only this worker reports progress
 
 function getWorker(langs) {
   const key = langs.join('+');
   if (!workers.has(key)) {
-    for (const [k, w] of workers) { // ayarlarda diller değiştiyse eskileri kapat
+    for (const [k, w] of workers) { // close old workers if the languages changed in settings
       const same = k.split('+').sort().join('+') === [...langs].sort().join('+');
       if (!same) { workers.delete(k); w.then((x) => x.terminate()).catch(() => {}); }
     }
@@ -19,8 +19,8 @@ function getWorker(langs) {
       corePath: VENDOR + 'core',
       langPath: VENDOR + 'lang',
       gzip: true,
-      workerBlobURL: false, // eklenti CSP'si blob: worker'a izin vermez
-      cacheMethod: 'none', // dil dosyaları zaten paketin içinde
+      workerBlobURL: false, // the extension CSP does not allow blob: workers
+      cacheMethod: 'none', // the language files are already in the package
       logger: (m) => { if (key === progressKey) progress(m); },
     });
     p.catch(() => workers.delete(key));
@@ -29,16 +29,16 @@ function getWorker(langs) {
   return workers.get(key);
 }
 
-// Birden çok dil seçiliyse her dil önce olacak şekilde okur, güveni en yüksek sonucu seçer.
-// Tesseract ilk dilin sözlüğüne daha çok güvenir: Türkçe önce "q"yu "g" okuyabiliyor,
-// İngilizce önce kalın yazıda "ı"yı "i" okuyabiliyor. Paralel çalıştığı için ek süre küçük.
+// With several languages selected, reads once with each language first and picks the most confident result.
+// Tesseract trusts the first language's dictionary more: with Turkish first it may read "q" as "g",
+// with English first it may read "ı" as "i" in bold text. The runs are parallel, so the extra time is small.
 async function recognizeBest(langs, primary, canvas) {
   const orders = langs.length > 1
     ? [...new Set([primary, ...langs])].filter((l) => langs.includes(l)).map((first) => [first, ...langs.filter((l) => l !== first)])
     : [langs];
   progressKey = orders[0].join('+');
   const results = await Promise.all(orders.map(async (o) => (await (await getWorker(o)).recognize(canvas)).data));
-  return results.reduce((best, d) => (d.confidence > best.confidence ? d : best)); // eşitlikte ilk (arayüz dili önce)
+  return results.reduce((best, d) => (d.confidence > best.confidence ? d : best)); // on a tie, the first one (UI language first)
 }
 
 function progress(m) {
@@ -61,11 +61,11 @@ function loadImage(src) {
   });
 }
 
-// Seçilen bölgeyi kırp, gerekirse büyüt, gri tonlamaya çevir, koyu zeminse ters çevir.
+// Crop the selected region, upscale if needed, convert to grayscale, invert if the background is dark.
 async function prepare(job) {
   const img = await loadImage(job.dataUrl);
-  // Ölçek yalnızca genişlikten: yakalanan görüntünün yüksekliği sayfanın bildirdiği
-  // görünüm yüksekliğinden farklı olabiliyor (cihaz emülasyonu vb.); pikseller karedir.
+  // Scale from the width only: the captured image's height can differ from the viewport height
+  // the page reports (device emulation etc.); pixels are square.
   const sx = img.naturalWidth / job.vw;
   const sy = sx;
   const x = Math.max(0, Math.round(job.rect.x * sx));
@@ -74,8 +74,8 @@ async function prepare(job) {
   const h = Math.min(img.naturalHeight - y, Math.round(job.rect.h * sy));
   if (w < 4 || h < 4) throw new Error('area too small');
 
-  // Küçük seçimleri büyüt: Tesseract ~30px+ yükseklikteki harflerde en iyi sonucu verir
-  // (Türkçe ı/i gibi ince farklar düşük çözünürlükte kayboluyor)
+  // Upscale small selections: Tesseract works best with letters ~30px+ tall
+  // (fine differences like Turkish ı/i get lost at low resolution)
   const scale = Math.min(3, Math.max(1, 1500 / w, 120 / h));
   const cw = Math.round(w * scale), ch = Math.round(h * scale);
   const c = document.createElement('canvas');
@@ -98,7 +98,7 @@ async function prepare(job) {
   }
   g.putImageData(data, 0, 0);
 
-  // Kenarlara beyaz boşluk: harfler kenara yapışıksa tanıma zayıflar
+  // White padding around the edges: recognition gets worse when letters touch the border
   const pad = 16;
   const out = document.createElement('canvas');
   out.width = cw + pad * 2; out.height = ch + pad * 2;
@@ -109,7 +109,7 @@ async function prepare(job) {
   return out;
 }
 
-// Madde işaretleri OCR'da çoğunlukla "e", "*", "°" gibi okunur
+// OCR usually reads bullet points as "e", "*", "°" and similar
 const BULLET = /^(?:[•·●○◦▪■□►▶‣⁃*°©®¢@]|[eo«»]) +(?=[\p{Lu}\p{N}])/gmu;
 
 function tidy(text, keepLines) {
@@ -118,7 +118,7 @@ function tidy(text, keepLines) {
     .replace(/\n{3,}/g, '\n\n')
     .replace(BULLET, '• ')
     .trim();
-  // Liste gibi: her paragraf tek satırsa aradaki boş satırları kaldır
+  // Looks like a list: if every paragraph is a single line, remove the blank lines between them
   const paras = t.split(/\n\s*\n/);
   if (paras.length > 1 && paras.every((p) => !p.includes('\n'))) t = paras.join('\n');
   if (!keepLines) {
