@@ -51,7 +51,16 @@ Store listing texts and form answers are in [STORE_LISTING.md](STORE_LISTING.md)
 - Project page: https://ribanier.com/en/projects/ocr-snip
 - Privacy policy: https://ribanier.com/en/projects/ocr-snip/privacy
 
+## Contributing
+
+Issues and pull requests are welcome.
+
+- Load the `extension/` folder unpacked (see *Install from source*) and test your change on a regular page, an image, a video and a PDF before opening a pull request.
+- There is no build step: the files in `extension/` are what ships. Files in `extension/vendor/` are third-party and are not edited by hand.
+- User-facing text lives in `extension/_locales/`. When you add or change a string, update both `en` and `tr`.
+
 ## Licenses
+- OCR Snip: [MIT](LICENSE).
 - Tesseract.js and tesseract.js-core: Apache-2.0 (see `extension/vendor/tesseract/LICENSE-*`).
 - Tesseract traineddata: Apache-2.0.
 
